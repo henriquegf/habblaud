@@ -28,6 +28,7 @@ import { describeGitHubEvent, githubEventKey, RoomEffects, type GitHubEvent } fr
 import { hash32 } from '../../shared/hash';
 import { applyPermission } from '../permissions/registry';
 import type { NameStore, StoredCharacter } from './names';
+import { projectRoot } from './project-root';
 import { normalizeCwd, roomDisplayNames, SlotAllocator } from './rooms';
 
 export const OFFLINE_GRACE_MS = 20_000;
@@ -326,7 +327,8 @@ export class Office {
       this.setStatus(p.id, p.status, p.waitingFor);
       return;
     }
-    const roomId = normalizeCwd(p.cwd);
+    // Uma sala por projeto: worktrees (uma pasta por branch/issue) entram na sala da pasta principal.
+    const roomId = projectRoot(normalizeCwd(p.cwd));
     this.ensureRoom(roomId, now);
     const chosen = this.roomCharacter(roomId, p.id, p.sessionId);
     const person = chosen ?? this.deps.names.assign(p.sessionId, this.takenNames());
